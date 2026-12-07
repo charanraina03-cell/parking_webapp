@@ -34,8 +34,7 @@
         <a class="nav-link" href="#how-it-works">How it works</a>
       </nav>
       <div class="header-actions">
-        <button class="host-link" type="button" id="host-button">List your space</button>
-        <button class="account-button" type="button" aria-label="Account">
+        <button class="account-button" id="my-bookings-button" type="button" aria-label="My bookings">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="8" r="3.5" />
             <path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" />
@@ -81,7 +80,7 @@
             </span>
             <span class="field-content">
               <span class="field-label">Arriving</span>
-              <input id="arrival-input" name="arrival" type="date" />
+              <input id="arrival-input" name="arrival" type="datetime-local" required />
             </span>
           </label>
           <label class="search-field date-field" for="departure-input">
@@ -90,7 +89,7 @@
             </span>
             <span class="field-content">
               <span class="field-label">Leaving</span>
-              <input id="departure-input" name="departure" type="time" />
+              <input id="departure-input" name="departure" type="datetime-local" required />
             </span>
           </label>
           <button class="search-button" type="submit">
@@ -105,7 +104,7 @@
           <div>
             <div class="results-kicker">YOUR NEXT GREAT PARKING SPOT</div>
             <h2 id="results-title">Popular spots in <span>San Francisco</span></h2>
-            <p class="results-subtitle" id="results-count">Handpicked parking, just around the corner.</p>
+            <p class="results-subtitle" id="results-count">Sample demo listings · No live inventory connected</p>
           </div>
           <button class="sort-button" id="sort-button" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4" /></svg>
@@ -140,7 +139,7 @@
           <aside class="map-card" aria-label="Map preview of parking locations">
             <div class="map-topline">
               <div><span class="map-live-dot"></span> <span id="map-caption">San Francisco, CA</span></div>
-              <button type="button" class="map-expand" id="map-button" aria-label="Explore map">
+              <button type="button" class="map-expand" id="map-button" aria-label="View parking listings">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H4v5m12-5h4v5M4 16v5h4m12-5v5h-4M9 9l6 6m0-6-6 6" /></svg>
               </button>
             </div>
@@ -215,8 +214,26 @@
         <h2 id="modal-title">Reserve your spot</h2>
         <p class="modal-description" id="modal-description"></p>
         <div class="booking-summary" id="booking-summary"></div>
-        <button class="confirm-button" id="confirm-booking" type="button">Confirm reservation</button>
-        <p class="modal-footnote">No payment needed for this demo</p>
+        <form id="booking-form" class="booking-form">
+          <label for="customer-name">Your name
+            <input id="customer-name" name="customerName" type="text" autocomplete="name" maxlength="80" required />
+          </label>
+          <label for="vehicle-number">Vehicle plate
+            <input id="vehicle-number" name="vehicleNumber" type="text" autocomplete="off" maxlength="20" pattern="[A-Za-z0-9 \-]{2,20}" title="Use 2–20 letters, numbers, spaces, or hyphens." required />
+          </label>
+          <button class="confirm-button" id="confirm-booking" type="submit">Confirm reservation</button>
+        </form>
+        <p class="modal-footnote" id="modal-footnote">No payment needed for this demo</p>
+      </section>
+    </div>
+    <div class="modal-backdrop" id="bookings-modal" hidden>
+      <section class="booking-modal bookings-modal" role="dialog" aria-modal="true" aria-labelledby="bookings-title">
+        <button class="modal-close" id="bookings-close" type="button" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+        <p class="results-kicker">YOUR PARKING PLANS</p>
+        <h2 id="bookings-title">My bookings</h2>
+        <div class="reservations-list" id="reservations-list" aria-live="polite"></div>
       </section>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>

@@ -1,0 +1,13 @@
+{
+  "name": "parklane-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local parking search and reservation demo",
+  "engines": {
+    "node": ">=22.9.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test"
+  }
+}
