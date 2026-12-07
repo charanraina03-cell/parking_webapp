@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8f5" />
+    <meta
+      name="description"
+      content="Find convenient, affordable parking near your destination with Parklane."
+    />
+    <title>Parklane — Find your parking spot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Parklane home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M7 25V7h9.2a6.1 6.1 0 0 1 0 12.2H13V25H7Z" fill="currentColor" />
+            <path d="M13 14h3.1a.9.9 0 1 0 0-1.8H13V14Z" fill="#F7F8F5" />
+          </svg>
+        </span>
+        <span>park<span class="brand-light">lane</span></span>
+      </a>
+      <nav class="header-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#find-parking">Find parking</a>
+        <a class="nav-link" href="#how-it-works">How it works</a>
+      </nav>
+      <div class="header-actions">
+        <button class="host-link" type="button" id="host-button">List your space</button>
+        <button class="account-button" type="button" aria-label="Account">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.5" />
+            <path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="find-parking">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> PARK SMARTER, ARRIVE HAPPIER</div>
+          <h1>Your spot is<br />closer than you <span>think.</span></h1>
+          <p>Skip the circling. Find a great parking spot right where you need it.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="sun-disc"></div>
+          <div class="hero-building building-one"></div>
+          <div class="hero-building building-two"></div>
+          <div class="hero-building building-three"></div>
+          <div class="hero-road"></div>
+          <div class="hero-car"><span></span></div>
+          <div class="hero-pin"><span> P </span></div>
+          <div class="hero-plant plant-one"></div>
+          <div class="hero-plant plant-two"></div>
+        </div>
+      </section>
+
+      <section class="search-panel" aria-label="Search for parking">
+        <form id="search-form" class="search-form">
+          <label class="search-field location-field" for="location-input">
+            <span class="field-icon location-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M19 10.2c0 5-7 10.3-7 10.3S5 15.2 5 10.2a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.2" /></svg>
+            </span>
+            <span class="field-content">
+              <span class="field-label">Where to?</span>
+              <input id="location-input" name="location" type="search" placeholder="Address, venue, or neighborhood" autocomplete="off" />
+            </span>
+          </label>
+          <label class="search-field date-field" for="arrival-input">
+            <span class="field-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2" /><path d="M8 3v5m8-5v5M4 10h16" /></svg>
+            </span>
+            <span class="field-content">
+              <span class="field-label">Arriving</span>
+              <input id="arrival-input" name="arrival" type="date" />
+            </span>
+          </label>
+          <label class="search-field date-field" for="departure-input">
+            <span class="field-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 7v5l3 2" /></svg>
+            </span>
+            <span class="field-content">
+              <span class="field-label">Leaving</span>
+              <input id="departure-input" name="departure" type="time" />
+            </span>
+          </label>
+          <button class="search-button" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4 4" /></svg>
+            <span>Search</span>
+          </button>
+        </form>
+      </section>
+
+      <section class="results-section" aria-labelledby="results-title">
+        <div class="results-heading">
+          <div>
+            <div class="results-kicker">YOUR NEXT GREAT PARKING SPOT</div>
+            <h2 id="results-title">Popular spots in <span>San Francisco</span></h2>
+            <p class="results-subtitle" id="results-count">Handpicked parking, just around the corner.</p>
+          </div>
+          <button class="sort-button" id="sort-button" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4" /></svg>
+            <span>Recommended</span>
+            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
+          </button>
+        </div>
+
+        <div class="filter-row" aria-label="Parking filters">
+          <button class="filter-chip" id="covered-filter" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10M9 20v-6h6v6" /></svg>
+            Covered
+          </button>
+          <button class="filter-chip" id="ev-filter" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z" /></svg>
+            EV charging
+          </button>
+          <label class="price-filter" for="price-filter">
+            <span>Max price</span>
+            <select id="price-filter" aria-label="Maximum price per hour">
+              <option value="all">Any</option>
+              <option value="5">$5 / hr</option>
+              <option value="8">$8 / hr</option>
+              <option value="12">$12 / hr</option>
+            </select>
+          </label>
+          <button class="reset-button" id="reset-filters" type="button">Reset filters</button>
+        </div>
+
+        <div class="results-layout">
+          <div class="spot-grid" id="spot-grid" aria-live="polite"></div>
+          <aside class="map-card" aria-label="Map preview of parking locations">
+            <div class="map-topline">
+              <div><span class="map-live-dot"></span> <span id="map-caption">San Francisco, CA</span></div>
+              <button type="button" class="map-expand" id="map-button" aria-label="Explore map">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H4v5m12-5h4v5M4 16v5h4m12-5v5h-4M9 9l6 6m0-6-6 6" /></svg>
+              </button>
+            </div>
+            <div class="map-art">
+              <div class="map-park"></div>
+              <span class="map-street street-one">MARKET ST</span>
+              <span class="map-street street-two">MISSION ST</span>
+              <span class="map-street street-three">3RD ST</span>
+              <span class="map-street street-four">HOWARD ST</span>
+              <div class="map-road road-a"></div>
+              <div class="map-road road-b"></div>
+              <div class="map-road road-c"></div>
+              <div class="map-road road-d"></div>
+              <div class="map-road road-e"></div>
+              <button class="map-marker marker-one" data-spot="spot-1" aria-label="View Embarcadero Center Garage, $8 per hour">$8</button>
+              <button class="map-marker marker-two" data-spot="spot-2" aria-label="View Union Square Valet, $12 per hour">$12</button>
+              <button class="map-marker marker-three" data-spot="spot-3" aria-label="View SOMA Secure Lot, $5 per hour">$5</button>
+              <button class="map-marker marker-four" data-spot="spot-4" aria-label="View Ferry Building Parking, $9 per hour">$9</button>
+              <div class="map-current-location"><span></span></div>
+            </div>
+            <div class="map-legend"><span><i></i> Available spots</span><span class="map-legend-note">Prices per hour</span></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="how-section" id="how-it-works">
+        <div class="how-heading">
+          <span class="results-kicker">PARKING, WITHOUT THE PLOT TWIST</span>
+          <h2>Three steps. <span>Zero circling.</span></h2>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-number">01</span>
+            <div class="step-icon step-pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10.2c0 5-7 10.3-7 10.3S5 15.2 5 10.2a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.2" /></svg></div>
+            <h3>Pick your place</h3>
+            <p>Search near your destination and find a spot that fits your plans.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-number">02</span>
+            <div class="step-icon step-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18m-13 5h3" /></svg></div>
+            <h3>Book in a tap</h3>
+            <p>Reserve ahead of time, so your space is ready when you arrive.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-number">03</span>
+            <div class="step-icon step-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg></div>
+            <h3>Park and go</h3>
+            <p>Follow your booking details, pull in, and get on with your day.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="#" aria-label="Parklane home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 25V7h9.2a6.1 6.1 0 0 1 0 12.2H13V25H7Z" fill="currentColor" /><path d="M13 14h3.1a.9.9 0 1 0 0-1.8H13V14Z" fill="#F7F8F5" /></svg></span>
+        <span>park<span class="brand-light">lane</span></span>
+      </a>
+      <p>Good parking. Better plans.</p>
+      <span class="footer-copyright">© <span id="current-year"></span> Parklane</span>
+    </footer>
+
+    <div class="modal-backdrop" id="booking-modal" hidden>
+      <section class="booking-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button class="modal-close" id="modal-close" type="button" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+        <div class="modal-icon" id="modal-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20V4h7a5 5 0 1 1 0 10h-3" /><path d="M11 14v6" /></svg>
+        </div>
+        <p class="results-kicker" id="modal-kicker">YOUR SPACE IS WAITING</p>
+        <h2 id="modal-title">Reserve your spot</h2>
+        <p class="modal-description" id="modal-description"></p>
+        <div class="booking-summary" id="booking-summary"></div>
+        <button class="confirm-button" id="confirm-booking" type="button">Confirm reservation</button>
+        <p class="modal-footnote">No payment needed for this demo</p>
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
