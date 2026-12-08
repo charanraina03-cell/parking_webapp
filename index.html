@@ -6,13 +6,13 @@
     <meta name="theme-color" content="#f7f8f5" />
     <meta
       name="description"
-      content="Find convenient, affordable parking near your destination with Parklane."
+      content="Parklane — Smart Parking Management, Real-Time Slot Availability, Online Reservations, and Vehicle Entry/Exit."
     />
-    <title>Parklane — Find your parking spot</title>
+    <title>Parklane — Smart Parking Management</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
@@ -20,7 +20,7 @@
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="#" aria-label="Parklane home">
+      <a class="brand" href="#" id="brand-home" aria-label="Parklane home">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 32 32" fill="none">
             <path d="M7 25V7h9.2a6.1 6.1 0 0 1 0 12.2H13V25H7Z" fill="currentColor" />
@@ -29,26 +29,36 @@
         </span>
         <span>park<span class="brand-light">lane</span></span>
       </a>
+
       <nav class="header-nav" aria-label="Main navigation">
-        <a class="nav-link active" href="#find-parking">Find parking</a>
-        <a class="nav-link" href="#how-it-works">How it works</a>
+        <a class="nav-link active" href="#find-parking" data-nav="public">Find parking</a>
+        <a class="nav-link" href="#results-title" data-nav="slots">Live slots</a>
+        <a class="nav-link" href="#how-it-works" data-nav="how">How it works</a>
       </nav>
-      <div class="header-actions">
-        <button class="account-button" id="my-bookings-button" type="button" aria-label="My bookings">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="8" r="3.5" />
-            <path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" />
-          </svg>
-        </button>
+
+      <div class="header-actions" id="header-actions">
+        <div class="auth-buttons" id="logged-out-actions">
+          <button class="btn btn-ghost" id="btn-customer-login" type="button">Customer Login</button>
+          <button class="btn btn-outline" id="btn-register" type="button">Register</button>
+          <button class="btn btn-admin-pill" id="btn-admin-login" type="button">Admin Login</button>
+        </div>
+        <div class="auth-buttons" id="logged-in-actions" hidden>
+          <span class="user-pill" id="header-user-pill"></span>
+          <button class="btn btn-primary-sm" id="btn-open-dashboard" type="button">Dashboard</button>
+          <button class="btn btn-ghost" id="btn-logout" type="button">Logout</button>
+        </div>
       </div>
     </header>
 
-    <main>
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         PUBLIC / LANDING & LIVE PARKING AVAILABILITY VIEW
+    ════════════════════════════════════════════════════════════════════════ -->
+    <main id="view-public">
       <section class="hero" id="find-parking">
         <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> PARK SMARTER, ARRIVE HAPPIER</div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> REAL-TIME PARKING MANAGEMENT</div>
           <h1>Your spot is<br />closer than you <span>think.</span></h1>
-          <p>Skip the circling. Find a great parking spot right where you need it.</p>
+          <p>Check live parking slot availability, reserve your time window online, and breeze through entry &amp; exit.</p>
         </div>
         <div class="hero-art" aria-hidden="true">
           <div class="sun-disc"></div>
@@ -64,37 +74,58 @@
       </section>
 
       <section class="search-panel" aria-label="Search for parking">
-        <form id="search-form" class="search-form">
-          <label class="search-field location-field" for="location-input">
+        <form id="search-form" class="search-form search-form-extended">
+          <label class="search-field location-field" for="location-select">
             <span class="field-icon location-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M19 10.2c0 5-7 10.3-7 10.3S5 15.2 5 10.2a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.2" /></svg>
             </span>
             <span class="field-content">
-              <span class="field-label">Where to?</span>
-              <input id="location-input" name="location" type="search" placeholder="Address, venue, or neighborhood" autocomplete="off" />
+              <span class="field-label">Location</span>
+              <select id="location-select" name="locationId">
+                <option value="all">All San Francisco Locations</option>
+              </select>
             </span>
           </label>
+
+          <label class="search-field vehicle-field" for="vehicle-type-select">
+            <span class="field-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 14l2-5h10l2 5v4h-2v-1H7v1H5v-4Z"/><circle cx="7.5" cy="15.5" r="1.2"/><circle cx="16.5" cy="15.5" r="1.2"/></svg>
+            </span>
+            <span class="field-content">
+              <span class="field-label">Vehicle</span>
+              <select id="vehicle-type-select" name="vehicleType">
+                <option value="all">Any Vehicle</option>
+                <option value="car">Car (Sedan/Hatchback)</option>
+                <option value="suv">SUV / Van</option>
+                <option value="ev">Electric Vehicle (EV)</option>
+                <option value="bike">Two-Wheeler / Bike</option>
+              </select>
+            </span>
+          </label>
+
           <label class="search-field date-field" for="arrival-input">
             <span class="field-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2" /><path d="M8 3v5m8-5v5M4 10h16" /></svg>
             </span>
             <span class="field-content">
-              <span class="field-label">Arriving</span>
+              <span class="field-label">Entry Time</span>
               <input id="arrival-input" name="arrival" type="datetime-local" required />
             </span>
           </label>
+
           <label class="search-field date-field" for="departure-input">
             <span class="field-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 7v5l3 2" /></svg>
             </span>
             <span class="field-content">
-              <span class="field-label">Leaving</span>
+              <span class="field-label">Exit Time</span>
               <input id="departure-input" name="departure" type="datetime-local" required />
             </span>
           </label>
+
           <button class="search-button" type="submit">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4 4" /></svg>
-            <span>Search</span>
+            <span>Check Slots</span>
           </button>
         </form>
       </section>
@@ -102,31 +133,29 @@
       <section class="results-section" aria-labelledby="results-title">
         <div class="results-heading">
           <div>
-            <div class="results-kicker">YOUR NEXT GREAT PARKING SPOT</div>
-            <h2 id="results-title">Popular spots in <span>San Francisco</span></h2>
-            <p class="results-subtitle" id="results-count">Sample demo listings · No live inventory connected</p>
+            <div class="results-kicker">LIVE PARKING AVAILABILITY</div>
+            <h2 id="results-title">Parking slots in <span>San Francisco</span></h2>
+            <p class="results-subtitle" id="results-count">Loading live slot availability…</p>
           </div>
-          <button class="sort-button" id="sort-button" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4" /></svg>
-            <span>Recommended</span>
-            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
-          </button>
+          <div class="results-controls">
+            <input id="location-input" class="inline-search" type="search" placeholder="Filter by name, slot # (P-101)…" aria-label="Filter slots" />
+            <button class="sort-button" id="sort-button" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4" /></svg>
+              <span>Slot #</span>
+              <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
+            </button>
+          </div>
         </div>
 
         <div class="filter-row" aria-label="Parking filters">
-          <button class="filter-chip" id="covered-filter" type="button" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10M9 20v-6h6v6" /></svg>
-            Covered
-          </button>
-          <button class="filter-chip" id="ev-filter" type="button" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z" /></svg>
-            EV charging
-          </button>
+          <button class="filter-chip" id="available-only-filter" type="button" aria-pressed="false">Available only</button>
+          <button class="filter-chip" id="covered-filter" type="button" aria-pressed="false">Covered</button>
+          <button class="filter-chip" id="ev-filter" type="button" aria-pressed="false">EV charging</button>
           <label class="price-filter" for="price-filter">
             <span>Max price</span>
             <select id="price-filter" aria-label="Maximum price per hour">
               <option value="all">Any</option>
-              <option value="5">$5 / hr</option>
+              <option value="6">$6 / hr</option>
               <option value="8">$8 / hr</option>
               <option value="12">$12 / hr</option>
             </select>
@@ -136,12 +165,18 @@
 
         <div class="results-layout">
           <div class="spot-grid" id="spot-grid" aria-live="polite"></div>
-          <aside class="map-card" aria-label="Map preview of parking locations">
+          <aside class="map-card" aria-label="Live slot status summary">
             <div class="map-topline">
-              <div><span class="map-live-dot"></span> <span id="map-caption">San Francisco, CA</span></div>
-              <button type="button" class="map-expand" id="map-button" aria-label="View parking listings">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H4v5m12-5h4v5M4 16v5h4m12-5v5h-4M9 9l6 6m0-6-6 6" /></svg>
+              <div><span class="map-live-dot"></span> <span id="map-caption">Live Facility Status</span></div>
+              <button type="button" class="map-expand" id="refresh-spots-btn" aria-label="Refresh availability" title="Refresh availability">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
               </button>
+            </div>
+            <div class="live-status-legend">
+              <div class="legend-stat"><span class="dot dot-available"></span> Available <strong id="count-available">0</strong></div>
+              <div class="legend-stat"><span class="dot dot-reserved"></span> Reserved <strong id="count-reserved">0</strong></div>
+              <div class="legend-stat"><span class="dot dot-occupied"></span> Occupied <strong id="count-occupied">0</strong></div>
+              <div class="legend-stat"><span class="dot dot-maintenance"></span> Maintenance <strong id="count-maintenance">0</strong></div>
             </div>
             <div class="map-art">
               <div class="map-park"></div>
@@ -154,88 +189,608 @@
               <div class="map-road road-c"></div>
               <div class="map-road road-d"></div>
               <div class="map-road road-e"></div>
-              <button class="map-marker marker-one" data-spot="spot-1" aria-label="View Embarcadero Center Garage, $8 per hour">$8</button>
-              <button class="map-marker marker-two" data-spot="spot-2" aria-label="View Union Square Valet, $12 per hour">$12</button>
-              <button class="map-marker marker-three" data-spot="spot-3" aria-label="View SOMA Secure Lot, $5 per hour">$5</button>
-              <button class="map-marker marker-four" data-spot="spot-4" aria-label="View Ferry Building Parking, $9 per hour">$9</button>
+              <button class="map-marker marker-one" data-spot="spot-1" aria-label="View P-101 Embarcadero">$8</button>
+              <button class="map-marker marker-two" data-spot="spot-2" aria-label="View P-102 Union Square">$12</button>
+              <button class="map-marker marker-three" data-spot="spot-3" aria-label="View P-103 SOMA">$5</button>
+              <button class="map-marker marker-four" data-spot="spot-4" aria-label="View P-104 Ferry Building">$9</button>
               <div class="map-current-location"><span></span></div>
             </div>
-            <div class="map-legend"><span><i></i> Available spots</span><span class="map-legend-note">Prices per hour</span></div>
+            <div class="map-legend"><span><i></i> Click any marker to jump</span><span class="map-legend-note">Real-time DB</span></div>
           </aside>
         </div>
       </section>
 
       <section class="how-section" id="how-it-works">
         <div class="how-heading">
-          <span class="results-kicker">PARKING, WITHOUT THE PLOT TWIST</span>
+          <span class="results-kicker">END-TO-END PARKING WORKFLOW</span>
           <h2>Three steps. <span>Zero circling.</span></h2>
         </div>
         <div class="steps-grid">
           <article class="step-card">
             <span class="step-number">01</span>
             <div class="step-icon step-pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10.2c0 5-7 10.3-7 10.3S5 15.2 5 10.2a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.2" /></svg></div>
-            <h3>Pick your place</h3>
-            <p>Search near your destination and find a spot that fits your plans.</p>
+            <h3>Check live slots</h3>
+            <p>View real-time available, reserved, and occupied parking slots and hourly time windows.</p>
           </article>
           <article class="step-card">
             <span class="step-number">02</span>
             <div class="step-icon step-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18m-13 5h3" /></svg></div>
-            <h3>Book in a tap</h3>
-            <p>Reserve ahead of time, so your space is ready when you arrive.</p>
+            <h3>Reserve &amp; get code</h3>
+            <p>Select your vehicle type, entry/exit window, and receive an instant unique booking ID.</p>
           </article>
           <article class="step-card">
             <span class="step-number">03</span>
             <div class="step-icon step-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg></div>
-            <h3>Park and go</h3>
-            <p>Follow your booking details, pull in, and get on with your day.</p>
+            <h3>Scan in &amp; check out</h3>
+            <p>Gate entry &amp; exit scanning verifies your reservation, issues tickets, and calculates final fees.</p>
           </article>
         </div>
       </section>
     </main>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         CUSTOMER DASHBOARD VIEW
+    ════════════════════════════════════════════════════════════════════════ -->
+    <section id="view-customer" class="dashboard-shell" hidden aria-label="Customer Dashboard">
+      <aside class="dashboard-sidebar">
+        <div class="sidebar-header">
+          <span class="role-badge role-customer">CUSTOMER PORTAL</span>
+          <h2 id="cust-sidebar-name">Customer</h2>
+          <p id="cust-sidebar-email"></p>
+        </div>
+        <nav class="sidebar-nav" id="cust-nav">
+          <button type="button" class="sidebar-link active" data-cust-tab="overview">Overview</button>
+          <button type="button" class="sidebar-link" data-cust-tab="book">Book Parking</button>
+          <button type="button" class="sidebar-link" data-cust-tab="bookings">My Bookings</button>
+          <button type="button" class="sidebar-link" data-cust-tab="history">Booking History</button>
+          <button type="button" class="sidebar-link" data-cust-tab="profile">Profile &amp; Vehicle</button>
+        </nav>
+        <div class="sidebar-footer">
+          <button type="button" class="btn btn-outline btn-full" id="cust-back-public">Explore Live Map</button>
+        </div>
+      </aside>
+
+      <div class="dashboard-main">
+        <!-- Customer Overview -->
+        <div class="dash-panel" id="cust-tab-overview">
+          <div class="dash-header">
+            <div>
+              <p class="results-kicker">WELCOME BACK</p>
+              <h1 id="cust-welcome-title">Hello, Driver</h1>
+            </div>
+            <button type="button" class="btn btn-primary" id="cust-quick-book">+ Book a Slot</button>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card"><span>Active Bookings</span><strong id="cust-kpi-active">0</strong></div>
+            <div class="kpi-card"><span>Completed Trips</span><strong id="cust-kpi-completed">0</strong></div>
+            <div class="kpi-card"><span>Registered Plate</span><strong id="cust-kpi-plate">—</strong></div>
+            <div class="kpi-card"><span>Available Slots Now</span><strong id="cust-kpi-available">0</strong></div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h3>Upcoming &amp; Active Reservations</h3>
+            </div>
+            <div id="cust-overview-bookings"></div>
+          </div>
+        </div>
+
+        <!-- Customer Book Parking -->
+        <div class="dash-panel" id="cust-tab-book" hidden>
+          <div class="dash-header">
+            <div>
+              <p class="results-kicker">REAL-TIME AVAILABILITY</p>
+              <h1>Book a Parking Slot</h1>
+            </div>
+          </div>
+          <div class="panel-card">
+            <form id="cust-search-form" class="inline-filter-bar">
+              <label>Location
+                <select id="cust-location-select"><option value="all">All Locations</option></select>
+              </label>
+              <label>Entry Time
+                <input id="cust-arrival" type="datetime-local" required />
+              </label>
+              <label>Exit Time
+                <input id="cust-departure" type="datetime-local" required />
+              </label>
+              <button type="submit" class="btn btn-primary">Find Available Slots</button>
+            </form>
+            <div class="spot-grid dash-spot-grid" id="cust-spot-grid"></div>
+          </div>
+        </div>
+
+        <!-- Customer My Bookings -->
+        <div class="dash-panel" id="cust-tab-bookings" hidden>
+          <div class="dash-header">
+            <div>
+              <p class="results-kicker">ACTIVE RESERVATIONS</p>
+              <h1>My Bookings</h1>
+            </div>
+          </div>
+          <div class="panel-card" id="cust-active-bookings-list"></div>
+        </div>
+
+        <!-- Customer History -->
+        <div class="dash-panel" id="cust-tab-history" hidden>
+          <div class="dash-header">
+            <div>
+              <p class="results-kicker">PAST &amp; CANCELLED</p>
+              <h1>Booking History</h1>
+            </div>
+          </div>
+          <div class="panel-card" id="cust-history-list"></div>
+        </div>
+
+        <!-- Customer Profile -->
+        <div class="dash-panel" id="cust-tab-profile" hidden>
+          <div class="dash-header">
+            <div>
+              <p class="results-kicker">ACCOUNT SETTINGS</p>
+              <h1>Profile &amp; Vehicle Details</h1>
+            </div>
+          </div>
+          <div class="panel-card form-card">
+            <form id="cust-profile-form" class="stack-form">
+              <label>Full Name
+                <input id="prof-name" type="text" required minlength="2" maxlength="80" />
+              </label>
+              <label>Email Address
+                <input id="prof-email" type="email" disabled />
+              </label>
+              <label>Phone Number
+                <input id="prof-phone" type="tel" placeholder="+1-415-555-0100" />
+              </label>
+              <div class="form-row-2">
+                <label>Default Vehicle Plate
+                  <input id="prof-vehicle-number" type="text" maxlength="20" placeholder="ABC-123" />
+                </label>
+                <label>Default Vehicle Type
+                  <select id="prof-vehicle-type">
+                    <option value="car">Car</option>
+                    <option value="suv">SUV</option>
+                    <option value="ev">EV</option>
+                    <option value="bike">Bike</option>
+                  </select>
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Profile</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         ADMIN DASHBOARD VIEW
+    ════════════════════════════════════════════════════════════════════════ -->
+    <section id="view-admin" class="dashboard-shell" hidden aria-label="Admin Dashboard">
+      <aside class="dashboard-sidebar admin-sidebar">
+        <div class="sidebar-header">
+          <span class="role-badge role-admin">ADMIN CONSOLE</span>
+          <h2 id="admin-sidebar-name">Administrator</h2>
+          <p id="admin-sidebar-email"></p>
+        </div>
+        <nav class="sidebar-nav" id="admin-nav">
+          <button type="button" class="sidebar-link active" data-admin-tab="overview">Overview &amp; KPIs</button>
+          <button type="button" class="sidebar-link" data-admin-tab="scanner">Vehicle Entry &amp; Exit</button>
+          <button type="button" class="sidebar-link" data-admin-tab="slots">Parking Slots</button>
+          <button type="button" class="sidebar-link" data-admin-tab="locations">Locations</button>
+          <button type="button" class="sidebar-link" data-admin-tab="bookings">All Bookings</button>
+          <button type="button" class="sidebar-link" data-admin-tab="customers">Customers</button>
+          <button type="button" class="sidebar-link" data-admin-tab="pricing">Pricing &amp; Transactions</button>
+          <button type="button" class="sidebar-link" data-admin-tab="reports">Reports</button>
+        </nav>
+        <div class="sidebar-footer">
+          <button type="button" class="btn btn-outline btn-full" id="admin-back-public">Public Site</button>
+        </div>
+      </aside>
+
+      <div class="dashboard-main">
+        <!-- Admin Overview -->
+        <div class="dash-panel" id="admin-tab-overview">
+          <div class="dash-header">
+            <div>
+              <p class="results-kicker">OPERATIONS CENTER</p>
+              <h1>Admin Dashboard</h1>
+            </div>
+            <button type="button" class="btn btn-primary" id="admin-refresh-overview">Refresh Metrics</button>
+          </div>
+          <div class="kpi-grid kpi-grid-admin">
+            <div class="kpi-card"><span>Total Slots</span><strong id="kpi-total-slots">0</strong></div>
+            <div class="kpi-card kpi-green"><span>Available Slots</span><strong id="kpi-available-slots">0</strong></div>
+            <div class="kpi-card kpi-red"><span>Occupied Slots</span><strong id="kpi-occupied-slots">0</strong></div>
+            <div class="kpi-card kpi-amber"><span>Reserved Slots</span><strong id="kpi-reserved-slots">0</strong></div>
+            <div class="kpi-card"><span>Registered Customers</span><strong id="kpi-customers">0</strong></div>
+            <div class="kpi-card"><span>Active Bookings</span><strong id="kpi-active-bookings">0</strong></div>
+            <div class="kpi-card"><span>Today's Entries</span><strong id="kpi-today-entries">0</strong></div>
+            <div class="kpi-card"><span>Today's Exits</span><strong id="kpi-today-exits">0</strong></div>
+            <div class="kpi-card kpi-green"><span>Today's Revenue</span><strong id="kpi-today-revenue">$0</strong></div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h3>Currently Parked Vehicles</h3>
+              <button type="button" class="btn btn-outline btn-sm" id="goto-scanner-btn">Open Entry/Exit Gate</button>
+            </div>
+            <div id="admin-overview-parked"></div>
+          </div>
+        </div>
+
+        <!-- Admin Vehicle Entry & Exit (ANPR + Manual Fallback) -->
+        <div class="dash-panel" id="admin-tab-scanner" hidden>
+          <div class="dash-header">
+            <div>
+              <p class="results-kicker">GATE OPERATIONS &amp; ANPR</p>
+              <h1>Vehicle Entry &amp; Exit</h1>
+            </div>
+          </div>
+
+          <div class="alert-banner" id="anpr-status-banner">Checking scanner &amp; ANPR hardware status…</div>
+
+          <div class="scanner-grid">
+            <!-- Camera / Hardware Preview -->
+            <div class="panel-card">
+              <div class="panel-card-header">
+                <h3>Number Plate Camera &amp; Scanner</h3>
+                <div class="btn-group">
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-start-camera">Start Camera</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-stop-camera" hidden>Stop</button>
+                </div>
+              </div>
+              <div class="camera-stage" id="camera-stage">
+                <video id="anpr-video" autoplay playsinline muted hidden></video>
+                <canvas id="anpr-canvas" hidden></canvas>
+                <div class="camera-placeholder" id="camera-placeholder">
+                  <p>Camera preview inactive. Click <strong>Start Camera</strong> for live WebRTC feed, or enter the vehicle plate manually / via hardware barcode/plate wedge.</p>
+                </div>
+              </div>
+              <div class="scanner-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-capture-frame">Capture &amp; Run ANPR Check</button>
+                <span class="muted-note" id="anpr-capture-result"></span>
+              </div>
+            </div>
+
+            <!-- Entry / Exit Forms -->
+            <div class="panel-card">
+              <div class="tabs-bar">
+                <button type="button" class="tab-btn active" data-gate-mode="entry">Vehicle Entry</button>
+                <button type="button" class="tab-btn" data-gate-mode="exit">Vehicle Exit &amp; Receipt</button>
+              </div>
+
+              <form id="gate-entry-form" class="stack-form">
+                <label>Vehicle Registration Number
+                  <input id="entry-plate" type="text" placeholder="e.g. ABC-123" maxlength="20" required />
+                </label>
+                <div class="form-row-2">
+                  <label>Vehicle Type
+                    <select id="entry-vehicle-type">
+                      <option value="car">Car</option>
+                      <option value="suv">SUV</option>
+                      <option value="ev">EV</option>
+                      <option value="bike">Bike</option>
+                    </select>
+                  </label>
+                  <label>Scan Method
+                    <select id="entry-scan-method">
+                      <option value="manual">Manual Entry (Fallback)</option>
+                      <option value="camera_anpr">Camera / ANPR</option>
+                      <option value="hardware_scanner">Hardware Scanner</option>
+                    </select>
+                  </label>
+                </div>
+                <label>Preferred Slot (Optional — auto-assigns or matches active booking)
+                  <select id="entry-slot-select">
+                    <option value="">Auto-assign / Match Booking</option>
+                  </select>
+                </label>
+                <button type="submit" class="btn btn-primary">Record Entry &amp; Issue Ticket</button>
+              </form>
+
+              <form id="gate-exit-form" class="stack-form" hidden>
+                <label>Vehicle Plate or Ticket Code
+                  <input id="exit-identifier" type="text" placeholder="e.g. ABC-123 or TKT-XXXXXX" required />
+                </label>
+                <label>Payment Method
+                  <select id="exit-payment-method">
+                    <option value="cash">Cash</option>
+                    <option value="upi">UPI</option>
+                    <option value="card">Card</option>
+                    <option value="online">Online</option>
+                  </select>
+                </label>
+                <button type="submit" class="btn btn-primary">Process Exit &amp; Calculate Fee</button>
+              </form>
+
+              <div id="gate-ticket-output" class="ticket-box" hidden></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-header"><h3>Active Parked Vehicles</h3></div>
+            <div id="admin-active-tickets-table"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-header"><h3>Recent Exit Receipts</h3></div>
+            <div id="admin-exit-history-table"></div>
+          </div>
+        </div>
+
+        <!-- Admin Slots Management -->
+        <div class="dash-panel" id="admin-tab-slots" hidden>
+          <div class="dash-header">
+            <div>
+              <p class="results-kicker">INVENTORY MANAGEMENT</p>
+              <h1>Parking Slots</h1>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-add-slot">+ Add Parking Slot</button>
+          </div>
+          <div class="panel-card" id="admin-slots-table"></div>
+        </div>
+
+        <!-- Admin Locations Management -->
+        <div class="dash-panel" id="admin-tab-locations" hidden>
+          <div class="dash-header">
+            <div>
+              <p class="results-kicker">FACILITIES</p>
+              <h1>Parking Locations</h1>
+            </div>
+          </div>
+          <div class="panel-card">
+            <form id="admin-add-location-form" class="inline-filter-bar">
+              <label>Location Name <input id="loc-name" type="text" placeholder="e.g. Mission Bay Garage" required /></label>
+              <label>Address <input id="loc-address" type="text" placeholder="Mission Bay · 3rd St" required /></label>
+              <button type="submit" class="btn btn-primary">Add Location</button>
+            </form>
+            <div id="admin-locations-table"></div>
+          </div>
+        </div>
+
+        <!-- Admin Bookings Management -->
+        <div class="dash-panel" id="admin-tab-bookings" hidden>
+          <div class="dash-header">
+            <div>
+              <p class="results-kicker">RESERVATIONS</p>
+              <h1>All Bookings</h1>
+            </div>
+          </div>
+          <div class="panel-card" id="admin-bookings-table"></div>
+        </div>
+
+        <!-- Admin Customers Management -->
+        <div class="dash-panel" id="admin-tab-customers" hidden>
+          <div class="dash-header">
+            <div>
+              <p class="results-kicker">ACCOUNTS</p>
+              <h1>Registered Customers</h1>
+            </div>
+          </div>
+          <div class="panel-card" id="admin-customers-table"></div>
+        </div>
+
+        <!-- Admin Pricing & Transactions -->
+        <div class="dash-panel" id="admin-tab-pricing" hidden>
+          <div class="dash-header">
+            <div>
+              <p class="results-kicker">RATES &amp; LEDGER</p>
+              <h1>Pricing &amp; Transactions</h1>
+            </div>
+          </div>
+          <div class="panel-card">
+            <h3>Vehicle Pricing Rules</h3>
+            <div id="admin-pricing-list"></div>
+          </div>
+          <div class="panel-card">
+            <h3>Transaction History</h3>
+            <div id="admin-transactions-table"></div>
+          </div>
+        </div>
+
+        <!-- Admin Reports -->
+        <div class="dash-panel" id="admin-tab-reports" hidden>
+          <div class="dash-header">
+            <div>
+              <p class="results-kicker">ANALYTICS</p>
+              <h1>Operational Reports</h1>
+            </div>
+            <button type="button" class="btn btn-outline" id="btn-export-report">Export CSV Report</button>
+          </div>
+          <div class="panel-card" id="admin-reports-content"></div>
+        </div>
+      </div>
+    </section>
 
     <footer class="site-footer">
       <a class="brand footer-brand" href="#" aria-label="Parklane home">
         <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 25V7h9.2a6.1 6.1 0 0 1 0 12.2H13V25H7Z" fill="currentColor" /><path d="M13 14h3.1a.9.9 0 1 0 0-1.8H13V14Z" fill="#F7F8F5" /></svg></span>
         <span>park<span class="brand-light">lane</span></span>
       </a>
-      <p>Good parking. Better plans.</p>
+      <p>Smart parking management, live availability, and seamless gate operations.</p>
       <span class="footer-copyright">© <span id="current-year"></span> Parklane</span>
     </footer>
 
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         AUTH MODAL (Customer Login / Register / Admin Login)
+    ════════════════════════════════════════════════════════════════════════ -->
+    <div class="modal-backdrop" id="auth-modal" hidden>
+      <section class="booking-modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+        <button class="modal-close" id="auth-modal-close" type="button" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+
+        <div class="tabs-bar auth-tabs" id="auth-tabs">
+          <button type="button" class="tab-btn active" data-auth-tab="customer-login">Customer Login</button>
+          <button type="button" class="tab-btn" data-auth-tab="register">Register</button>
+          <button type="button" class="tab-btn" data-auth-tab="admin-login">Admin Login</button>
+        </div>
+
+        <h2 id="auth-modal-title">Customer Sign In</h2>
+        <p class="modal-description" id="auth-modal-desc">Sign in to view your dashboard, manage bookings, and reserve slots.</p>
+        <div class="form-alert" id="auth-alert" hidden></div>
+
+        <!-- Customer Login Form -->
+        <form id="customer-login-form" class="stack-form">
+          <label>Email Address
+            <input id="cust-login-email" type="email" autocomplete="email" required placeholder="you@example.com" />
+          </label>
+          <label>Password
+            <input id="cust-login-password" type="password" autocomplete="current-password" required />
+          </label>
+          <button type="submit" class="confirm-button">Sign In as Customer</button>
+        </form>
+
+        <!-- Customer Register Form -->
+        <form id="register-form" class="stack-form" hidden>
+          <label>Full Name
+            <input id="reg-name" type="text" autocomplete="name" minlength="2" maxlength="80" required />
+          </label>
+          <label>Email Address
+            <input id="reg-email" type="email" autocomplete="email" required />
+          </label>
+          <div class="form-row-2">
+            <label>Phone
+              <input id="reg-phone" type="tel" placeholder="+1-415-555-0199" />
+            </label>
+            <label>Vehicle Plate
+              <input id="reg-plate" type="text" maxlength="20" placeholder="ABC-123" />
+            </label>
+          </div>
+          <div class="form-row-2">
+            <label>Vehicle Type
+              <select id="reg-vehicle-type">
+                <option value="car">Car</option>
+                <option value="suv">SUV</option>
+                <option value="ev">EV</option>
+                <option value="bike">Bike</option>
+              </select>
+            </label>
+            <label>Password (min 6 chars)
+              <input id="reg-password" type="password" autocomplete="new-password" minlength="6" required />
+            </label>
+          </div>
+          <button type="submit" class="confirm-button">Create Customer Account</button>
+        </form>
+
+        <!-- Admin Login Form -->
+        <form id="admin-login-form" class="stack-form" hidden>
+          <label>Administrator Email
+            <input id="admin-login-email" type="email" autocomplete="username" required placeholder="admin@parklane.local" />
+          </label>
+          <label>Password
+            <input id="admin-login-password" type="password" autocomplete="current-password" required />
+          </label>
+          <button type="submit" class="confirm-button">Sign In to Admin Console</button>
+          <p class="modal-footnote">Restricted to authorized Parklane administrators.</p>
+        </form>
+      </section>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         BOOKING & TIME-SLOT MODAL
+    ════════════════════════════════════════════════════════════════════════ -->
     <div class="modal-backdrop" id="booking-modal" hidden>
-      <section class="booking-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <section class="booking-modal booking-modal-wide" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <button class="modal-close" id="modal-close" type="button" aria-label="Close dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
         </button>
-        <div class="modal-icon" id="modal-icon">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20V4h7a5 5 0 1 1 0 10h-3" /><path d="M11 14v6" /></svg>
-        </div>
-        <p class="results-kicker" id="modal-kicker">YOUR SPACE IS WAITING</p>
+        <p class="results-kicker" id="modal-kicker">RESERVE PARKING SLOT</p>
         <h2 id="modal-title">Reserve your spot</h2>
         <p class="modal-description" id="modal-description"></p>
+
+        <div class="timeslot-section" id="timeslot-section">
+          <div class="timeslot-header">
+            <span>Hourly Availability</span>
+            <input id="timeslot-date" type="date" aria-label="Select date for time slots" />
+          </div>
+          <div class="timeslot-grid" id="timeslot-grid"></div>
+        </div>
+
         <div class="booking-summary" id="booking-summary"></div>
         <form id="booking-form" class="booking-form">
-          <label for="customer-name">Your name
-            <input id="customer-name" name="customerName" type="text" autocomplete="name" maxlength="80" required />
-          </label>
-          <label for="vehicle-number">Vehicle plate
-            <input id="vehicle-number" name="vehicleNumber" type="text" autocomplete="off" maxlength="20" pattern="[A-Za-z0-9 \-]{2,20}" title="Use 2–20 letters, numbers, spaces, or hyphens." required />
-          </label>
-          <button class="confirm-button" id="confirm-booking" type="submit">Confirm reservation</button>
+          <div class="form-row-2">
+            <label for="customer-name">Driver Name
+              <input id="customer-name" name="customerName" type="text" autocomplete="name" maxlength="80" required />
+            </label>
+            <label for="booking-vehicle-type">Vehicle Type
+              <select id="booking-vehicle-type" name="vehicleType">
+                <option value="car">Car</option>
+                <option value="suv">SUV</option>
+                <option value="ev">EV</option>
+                <option value="bike">Bike</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row-2">
+            <label for="vehicle-number">Vehicle Plate
+              <input id="vehicle-number" name="vehicleNumber" type="text" autocomplete="off" maxlength="20" pattern="[A-Za-z0-9 \-]{2,20}" required />
+            </label>
+            <label for="booking-payment-method">Payment Option
+              <select id="booking-payment-method">
+                <option value="pay_later">Pay at Exit</option>
+                <option value="upi">Pay Now (UPI)</option>
+                <option value="card">Pay Now (Card)</option>
+                <option value="online">Pay Now (Online)</option>
+              </select>
+            </label>
+          </div>
+          <button class="confirm-button" id="confirm-booking" type="submit">Confirm Reservation</button>
         </form>
-        <p class="modal-footnote" id="modal-footnote">No payment needed for this demo</p>
+        <p class="modal-footnote" id="modal-footnote"></p>
       </section>
     </div>
-    <div class="modal-backdrop" id="bookings-modal" hidden>
-      <section class="booking-modal bookings-modal" role="dialog" aria-modal="true" aria-labelledby="bookings-title">
-        <button class="modal-close" id="bookings-close" type="button" aria-label="Close dialog">
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         ADMIN ADD / EDIT SLOT MODAL
+    ════════════════════════════════════════════════════════════════════════ -->
+    <div class="modal-backdrop" id="slot-modal" hidden>
+      <section class="booking-modal" role="dialog" aria-modal="true" aria-labelledby="slot-modal-title">
+        <button class="modal-close" id="slot-modal-close" type="button" aria-label="Close dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
         </button>
-        <p class="results-kicker">YOUR PARKING PLANS</p>
-        <h2 id="bookings-title">My bookings</h2>
-        <div class="reservations-list" id="reservations-list" aria-live="polite"></div>
+        <h2 id="slot-modal-title">Add Parking Slot</h2>
+        <form id="slot-form" class="stack-form">
+          <input type="hidden" id="slot-edit-id" />
+          <div class="form-row-2">
+            <label>Slot Number
+              <input id="slot-number-input" type="text" placeholder="P-109" required />
+            </label>
+            <label>Hourly Price ($)
+              <input id="slot-price-input" type="number" step="0.5" min="1" required />
+            </label>
+          </div>
+          <label>Location
+            <select id="slot-location-input" required></select>
+          </label>
+          <label>Spot Name
+            <input id="slot-name-input" type="text" placeholder="Embarcadero Level 2" required />
+          </label>
+          <div class="form-row-2">
+            <label>Vehicle Type
+              <select id="slot-vehicle-input">
+                <option value="any">Any</option>
+                <option value="car">Car</option>
+                <option value="suv">SUV</option>
+                <option value="ev">EV</option>
+                <option value="bike">Bike</option>
+              </select>
+            </label>
+            <label>Status
+              <select id="slot-status-input">
+                <option value="available">Available</option>
+                <option value="reserved">Reserved</option>
+                <option value="occupied">Occupied</option>
+                <option value="maintenance">Maintenance</option>
+              </select>
+            </label>
+          </div>
+          <div class="checkbox-row">
+            <label><input id="slot-covered-input" type="checkbox" /> Covered Parking</label>
+            <label><input id="slot-ev-input" type="checkbox" /> EV Charging</label>
+          </div>
+          <button type="submit" class="confirm-button">Save Parking Slot</button>
+        </form>
       </section>
     </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
 </html>
