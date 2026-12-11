@@ -61,6 +61,8 @@ test("serves HTML app and real-time slot availability + hourly timeslots", async
   assert.equal(spotsRes.status, 200);
   assert.equal(spotsRes.data.spots.length, 8);
   assert.ok(spotsRes.data.spots.every((s) => s.available && s.slotNumber));
+  assert.equal(spotsRes.data.spots.find((s) => s.id === "spot-1").slotNumber, "A-101");
+  assert.equal(spotsRes.data.spots.find((s) => s.id === "spot-1").address, "Two Embarcadero Center, San Francisco");
 
   const today = new Date().toISOString().slice(0, 10);
   const tsRes = await api(`/api/spots/spot-1/timeslots?date=${today}`);
@@ -144,7 +146,7 @@ test("booking creation, double-booking prevention, payment, and cancellation", a
     body: reservationPayload({ spotId: "spot-1", vehicleNumber: "ABC 123" })
   });
   assert.equal(created.status, 201);
-  assert.equal(created.data.booking.totalAmount, 16);
+  assert.equal(created.data.booking.totalAmount, 160);
   assert.match(created.data.booking.bookingCode, /^PL-/);
 
   // Overlapping spot blocked

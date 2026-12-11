@@ -243,19 +243,39 @@ function seedInitialData(db) {
     `);
 
     const seedSlots = [
-      ["spot-1", "loc-embarcadero", "P-101", "Embarcadero Center Garage", "Embarcadero · 0.2 mi away", 8, "ev", 1, 1, "4.9", "MOST POPULAR", "photo-embarcadero", ["Covered", "EV charging"]],
-      ["spot-2", "loc-union", "P-102", "Union Square Valet", "Union Square · 0.4 mi away", 12, "any", 1, 0, "4.8", "VALET PARKING", "photo-union", ["Valet", "24/7 access"]],
-      ["spot-3", "loc-soma", "P-103", "SOMA Secure Lot", "South Beach · 0.6 mi away", 5, "any", 0, 0, "4.7", "GREAT VALUE", "photo-soma", ["Easy access", "24/7 access"]],
-      ["spot-4", "loc-ferry", "P-104", "Ferry Building Parking", "Financial District · 0.3 mi away", 9, "car", 1, 0, "4.9", "GREAT LOCATION", "photo-ferry", ["Covered", "Accessible"]],
-      ["spot-5", "loc-north", "P-105", "North Beach Garage", "North Beach · 0.8 mi away", 7, "ev", 1, 1, "4.6", "EV FRIENDLY", "photo-north", ["EV charging", "Covered"]],
-      ["spot-6", "loc-civic", "P-106", "Civic Center Parking", "Civic Center · 0.7 mi away", 6, "any", 0, 0, "4.7", "EASY ACCESS", "photo-civic", ["Accessible", "Easy access"]],
-      ["spot-7", "loc-rincon", "P-107", "Bay Street Garage", "Rincon Hill · 0.5 mi away", 10, "ev", 1, 1, "4.8", "EV FRIENDLY", "photo-bay", ["EV charging", "Covered"]],
-      ["spot-8", "loc-rincon", "P-108", "Rincon Center Lot", "Rincon Hill · 0.4 mi away", 6, "bike", 0, 0, "4.6", "GREAT VALUE", "photo-rincon", ["Easy access", "Accessible"]]
+      ["spot-1", "loc-embarcadero", "P-101", "Embarcadero Center Garage", "Embarcadero · 0.2 mi away", 80, "ev", 1, 1, "4.9", "MOST POPULAR", "photo-embarcadero", ["Covered", "EV charging"]],
+      ["spot-2", "loc-union", "P-102", "Union Square Valet", "Union Square · 0.4 mi away", 120, "any", 1, 0, "4.8", "VALET PARKING", "photo-union", ["Valet", "24/7 access"]],
+      ["spot-3", "loc-soma", "P-103", "SOMA Secure Lot", "South Beach · 0.6 mi away", 50, "any", 0, 0, "4.7", "GREAT VALUE", "photo-soma", ["Easy access", "24/7 access"]],
+      ["spot-4", "loc-ferry", "P-104", "Ferry Building Parking", "Financial District · 0.3 mi away", 90, "car", 1, 0, "4.9", "GREAT LOCATION", "photo-ferry", ["Covered", "Accessible"]],
+      ["spot-5", "loc-north", "P-105", "North Beach Garage", "North Beach · 0.8 mi away", 70, "ev", 1, 1, "4.6", "EV FRIENDLY", "photo-north", ["EV charging", "Covered"]],
+      ["spot-6", "loc-civic", "P-106", "Civic Center Parking", "Civic Center · 0.7 mi away", 60, "any", 0, 0, "4.7", "EASY ACCESS", "photo-civic", ["Accessible", "Easy access"]],
+      ["spot-7", "loc-rincon", "P-107", "Bay Street Garage", "Rincon Hill · 0.5 mi away", 100, "ev", 1, 1, "4.8", "EV FRIENDLY", "photo-bay", ["EV charging", "Covered"]],
+      ["spot-8", "loc-rincon", "P-108", "Rincon Center Lot", "Rincon Hill · 0.4 mi away", 60, "bike", 0, 0, "4.6", "GREAT VALUE", "photo-rincon", ["Easy access", "Accessible"]]
     ];
 
     for (const s of seedSlots) {
       insertSlot.run(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], s[10], s[11], JSON.stringify(s[12]), now);
     }
+  }
+
+  // Keep demo inventory details consistent when the database already exists.
+  const inventoryDetails = [
+    ["spot-1", "A-101", "Embarcadero Center Garage - Level 1", "Two Embarcadero Center, San Francisco", 80, "ev", 1, 1, ["Covered", "EV charging"]],
+    ["spot-2", "V-204", "Union Square Valet - Level 2", "333 Post Street, San Francisco", 120, "any", 1, 0, ["Valet", "24/7 access"]],
+    ["spot-3", "S-045", "SOMA Secure Garage - Level B1", "125 4th Street, San Francisco", 50, "any", 0, 0, ["Easy access", "24/7 access"]],
+    ["spot-4", "F-112", "Ferry Building Garage - Level 1", "1 Ferry Building, San Francisco", 90, "car", 1, 0, ["Covered", "Accessible"]],
+    ["spot-5", "N-208", "North Beach Garage - Level 2", "735 Vallejo Street, San Francisco", 70, "ev", 1, 1, ["EV charging", "Covered"]],
+    ["spot-6", "C-103", "Civic Center Garage - Level 1", "355 McAllister Street, San Francisco", 60, "any", 0, 0, ["Accessible", "Easy access"]],
+    ["spot-7", "R-307", "Bay Street Garage - Level 3", "400 Bay Street, San Francisco", 100, "ev", 1, 1, ["EV charging", "Covered"]],
+    ["spot-8", "B-018", "Rincon Center Bike Zone", "121 Spear Street, San Francisco", 60, "bike", 0, 0, ["Easy access", "Bike rack"]]
+  ];
+  const updateInventory = db.prepare(`
+    UPDATE parking_slots
+    SET slot_number = ?, name = ?, address = ?, price = ?, vehicle_type = ?, covered = ?, ev = ?, amenities_json = ?
+    WHERE id = ?
+  `);
+  for (const [id, slotNumber, name, address, price, vehicleType, covered, ev, amenities] of inventoryDetails) {
+    updateInventory.run(slotNumber, name, address, price, vehicleType, covered, ev, JSON.stringify(amenities), id);
   }
 }
 

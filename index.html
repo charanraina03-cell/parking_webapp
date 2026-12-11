@@ -4,10 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f7f8f5" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta
       name="description"
       content="Parklane — Smart Parking Management, Real-Time Slot Availability, Online Reservations, and Vehicle Entry/Exit."
     />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon.svg" />
     <title>Parklane — Smart Parking Management</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -37,9 +42,9 @@
       </nav>
 
       <div class="header-actions" id="header-actions">
+        <button class="btn btn-ghost install-app-button" id="btn-install-app" type="button" hidden>Install App</button>
         <div class="auth-buttons" id="logged-out-actions">
           <button class="btn btn-ghost" id="btn-customer-login" type="button">Customer Login</button>
-          <button class="btn btn-outline" id="btn-register" type="button">Register</button>
           <button class="btn btn-admin-pill" id="btn-admin-login" type="button">Admin Login</button>
         </div>
         <div class="auth-buttons" id="logged-in-actions" hidden>
@@ -155,13 +160,26 @@
             <span>Max price</span>
             <select id="price-filter" aria-label="Maximum price per hour">
               <option value="all">Any</option>
-              <option value="6">$6 / hr</option>
-              <option value="8">$8 / hr</option>
-              <option value="12">$12 / hr</option>
+              <option value="60">₹60 / hr</option>
+              <option value="80">₹80 / hr</option>
+              <option value="100">₹100 / hr</option>
             </select>
           </label>
           <button class="reset-button" id="reset-filters" type="button">Reset filters</button>
         </div>
+
+        <section class="open-bays-panel" id="open-bays-panel" aria-labelledby="open-bays-title">
+          <div class="open-bays-heading">
+            <div>
+              <span class="open-bays-kicker">OPEN RIGHT NOW</span>
+              <h3 id="open-bays-title">Available parking spaces</h3>
+            </div>
+            <strong id="open-bays-count">0 open bays</strong>
+          </div>
+          <div class="open-bays-list" id="open-bays-list" aria-live="polite">
+            <p class="loading-state">Checking open bays…</p>
+          </div>
+        </section>
 
         <div class="results-layout">
           <div class="spot-grid" id="spot-grid" aria-live="polite"></div>
@@ -189,10 +207,10 @@
               <div class="map-road road-c"></div>
               <div class="map-road road-d"></div>
               <div class="map-road road-e"></div>
-              <button class="map-marker marker-one" data-spot="spot-1" aria-label="View P-101 Embarcadero">$8</button>
-              <button class="map-marker marker-two" data-spot="spot-2" aria-label="View P-102 Union Square">$12</button>
-              <button class="map-marker marker-three" data-spot="spot-3" aria-label="View P-103 SOMA">$5</button>
-              <button class="map-marker marker-four" data-spot="spot-4" aria-label="View P-104 Ferry Building">$9</button>
+              <button class="map-marker marker-one" data-spot="spot-1" aria-label="View A-101 Embarcadero">₹80</button>
+              <button class="map-marker marker-two" data-spot="spot-2" aria-label="View V-204 Union Square">₹120</button>
+              <button class="map-marker marker-three" data-spot="spot-3" aria-label="View S-045 SOMA">₹50</button>
+              <button class="map-marker marker-four" data-spot="spot-4" aria-label="View F-112 Ferry Building">₹90</button>
               <div class="map-current-location"><span></span></div>
             </div>
             <div class="map-legend"><span><i></i> Click any marker to jump</span><span class="map-legend-note">Real-time DB</span></div>
@@ -392,6 +410,7 @@
             <div>
               <p class="results-kicker">OPERATIONS CENTER</p>
               <h1>Admin Dashboard</h1>
+              <p class="dashboard-date" id="admin-dashboard-date"></p>
             </div>
             <button type="button" class="btn btn-primary" id="admin-refresh-overview">Refresh Metrics</button>
           </div>
@@ -404,7 +423,44 @@
             <div class="kpi-card"><span>Active Bookings</span><strong id="kpi-active-bookings">0</strong></div>
             <div class="kpi-card"><span>Today's Entries</span><strong id="kpi-today-entries">0</strong></div>
             <div class="kpi-card"><span>Today's Exits</span><strong id="kpi-today-exits">0</strong></div>
-            <div class="kpi-card kpi-green"><span>Today's Revenue</span><strong id="kpi-today-revenue">$0</strong></div>
+            <div class="kpi-card kpi-green"><span>Today's Revenue</span><strong id="kpi-today-revenue">₹0</strong></div>
+          </div>
+          <div class="admin-overview-grid">
+            <div class="panel-card utilization-card">
+              <div class="panel-card-header">
+                <div>
+                  <p class="panel-kicker">LIVE UTILIZATION</p>
+                  <h3>Capacity Overview</h3>
+                </div>
+                <span class="health-badge" id="admin-capacity-status">Calculating</span>
+              </div>
+              <div class="utilization-content">
+                <div class="utilization-ring" id="admin-utilization-ring" style="--utilization: 0%">
+                  <strong id="admin-utilization">0%</strong>
+                  <span>Occupied</span>
+                </div>
+                <div class="capacity-breakdown">
+                  <div><span class="capacity-dot available"></span><span>Available</span><strong id="capacity-available">0</strong></div>
+                  <div><span class="capacity-dot occupied"></span><span>Occupied</span><strong id="capacity-occupied">0</strong></div>
+                  <div><span class="capacity-dot reserved"></span><span>Reserved</span><strong id="capacity-reserved">0</strong></div>
+                  <div><span class="capacity-dot maintenance"></span><span>Maintenance</span><strong id="capacity-maintenance">0</strong></div>
+                </div>
+              </div>
+            </div>
+            <div class="panel-card operations-card">
+              <div class="panel-card-header">
+                <div>
+                  <p class="panel-kicker">TODAY'S OPERATIONS</p>
+                  <h3>Gate &amp; Revenue Activity</h3>
+                </div>
+              </div>
+              <div class="operations-list">
+                <div><span>Vehicle entries</span><strong id="operations-entries">0</strong></div>
+                <div><span>Vehicle exits</span><strong id="operations-exits">0</strong></div>
+                <div><span>Active parking stays</span><strong id="operations-active">0</strong></div>
+                <div><span>Revenue collected</span><strong id="operations-revenue">₹0</strong></div>
+              </div>
+            </div>
           </div>
           <div class="panel-card">
             <div class="panel-card-header">
@@ -609,7 +665,7 @@
     </footer>
 
     <!-- ═══════════════════════════════════════════════════════════════════════
-         AUTH MODAL (Customer Login / Register / Admin Login)
+         AUTH MODAL (Customer Login / Admin Login)
     ════════════════════════════════════════════════════════════════════════ -->
     <div class="modal-backdrop" id="auth-modal" hidden>
       <section class="booking-modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
@@ -617,11 +673,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
         </button>
 
-        <div class="tabs-bar auth-tabs" id="auth-tabs">
-          <button type="button" class="tab-btn active" data-auth-tab="customer-login">Customer Login</button>
-          <button type="button" class="tab-btn" data-auth-tab="register">Register</button>
-          <button type="button" class="tab-btn" data-auth-tab="admin-login">Admin Login</button>
-        </div>
+        <div class="admin-login-badge" id="admin-login-badge" hidden>ADMINISTRATOR ACCESS</div>
 
         <h2 id="auth-modal-title">Customer Sign In</h2>
         <p class="modal-description" id="auth-modal-desc">Sign in to view your dashboard, manage bookings, and reserve slots.</p>
@@ -636,38 +688,6 @@
             <input id="cust-login-password" type="password" autocomplete="current-password" required />
           </label>
           <button type="submit" class="confirm-button">Sign In as Customer</button>
-        </form>
-
-        <!-- Customer Register Form -->
-        <form id="register-form" class="stack-form" hidden>
-          <label>Full Name
-            <input id="reg-name" type="text" autocomplete="name" minlength="2" maxlength="80" required />
-          </label>
-          <label>Email Address
-            <input id="reg-email" type="email" autocomplete="email" required />
-          </label>
-          <div class="form-row-2">
-            <label>Phone
-              <input id="reg-phone" type="tel" placeholder="+1-415-555-0199" />
-            </label>
-            <label>Vehicle Plate
-              <input id="reg-plate" type="text" maxlength="20" placeholder="ABC-123" />
-            </label>
-          </div>
-          <div class="form-row-2">
-            <label>Vehicle Type
-              <select id="reg-vehicle-type">
-                <option value="car">Car</option>
-                <option value="suv">SUV</option>
-                <option value="ev">EV</option>
-                <option value="bike">Bike</option>
-              </select>
-            </label>
-            <label>Password (min 6 chars)
-              <input id="reg-password" type="password" autocomplete="new-password" minlength="6" required />
-            </label>
-          </div>
-          <button type="submit" class="confirm-button">Create Customer Account</button>
         </form>
 
         <!-- Admin Login Form -->
@@ -695,6 +715,21 @@
         <p class="results-kicker" id="modal-kicker">RESERVE PARKING SLOT</p>
         <h2 id="modal-title">Reserve your spot</h2>
         <p class="modal-description" id="modal-description"></p>
+
+        <div class="booking-facility-details" id="booking-facility-details" hidden>
+          <div>
+            <span>Facility</span>
+            <strong id="booking-facility-name"></strong>
+          </div>
+          <div>
+            <span>Bay</span>
+            <strong id="booking-facility-bay"></strong>
+          </div>
+          <div>
+            <span>Parking Type</span>
+            <strong id="booking-facility-type"></strong>
+          </div>
+        </div>
 
         <div class="timeslot-section" id="timeslot-section">
           <div class="timeslot-header">
@@ -753,7 +788,7 @@
             <label>Slot Number
               <input id="slot-number-input" type="text" placeholder="P-109" required />
             </label>
-            <label>Hourly Price ($)
+            <label>Hourly Price (₹)
               <input id="slot-price-input" type="number" step="0.5" min="1" required />
             </label>
           </div>

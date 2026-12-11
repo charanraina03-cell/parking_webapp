@@ -17,7 +17,10 @@ const staticFiles = {
   "/": ["index.html", "text/html; charset=utf-8"],
   "/index.html": ["index.html", "text/html; charset=utf-8"],
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
-  "/styles.css": ["styles.css", "text/css; charset=utf-8"]
+  "/styles.css": ["styles.css", "text/css; charset=utf-8"],
+  "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json; charset=utf-8"],
+  "/service-worker.js": ["service-worker.js", "text/javascript; charset=utf-8"],
+  "/icons/icon.svg": ["icons/icon.svg", "image/svg+xml"]
 };
 
 const VALID_VEHICLE_TYPES = new Set(["car", "suv", "ev", "bike"]);
@@ -1287,7 +1290,7 @@ function createServer(options = {}) {
 if (require.main === module) {
   const server = createServer();
   const port = Number(process.env.PORT || 3000);
-  server.listen(port, "127.0.0.1", () => {
+  server.listen(port, "0.0.0.0", () => {
     console.log(`Parklane is available at http://localhost:${port}`);
   });
   server.on("error", (error) => {

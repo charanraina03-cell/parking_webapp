@@ -12,6 +12,7 @@ let sortByPrice = false;
 let selectedSpot = null;
 let cameraStream = null;
 let toastTimeout;
+let pendingInstallPrompt = null;
 
 // ── DOM HELPERS ───────────────────────────────────────────────────────────────
 const $ = (sel) => document.querySelector(sel);
@@ -81,6 +82,36 @@ function showToast(message) {
   toastTimeout = window.setTimeout(() => toast.classList.remove("visible"), 3400);
 }
 
+function setupProgressiveWebApp() {
+  const installButton = $("#btn-install-app");
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    pendingInstallPrompt = event;
+    installButton.hidden = false;
+  });
+
+  installButton.addEventListener("click", async () => {
+    if (!pendingInstallPrompt) return;
+    await pendingInstallPrompt.prompt();
+    await pendingInstallPrompt.userChoice;
+    pendingInstallPrompt = null;
+    installButton.hidden = true;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    installButton.hidden = true;
+    pendingInstallPrompt = null;
+    showToast("Parklane is installed on this device.");
+  });
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/service-worker.js").catch((error) => {
+      console.error("Service worker registration failed:", error);
+    });
+  }
+}
+
 function localDateTimeValue(date) {
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
   return local.toISOString().slice(0, 16);
@@ -97,7 +128,11 @@ function formatDateTime(value) {
 }
 
 function formatCurrency(amount) {
-  return `$${Number(amount || 0).toFixed(2).replace(/\.00$/, "")}`;
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0
+  }).format(Number(amount || 0));
 }
 
 function statusBadge(status) {
@@ -180,20 +215,20 @@ function clearAuthAlert() {
 
 function setAuthTab(tab) {
   clearAuthAlert();
-  $$("#auth-tabs .tab-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.authTab === tab));
-  $("#customer-login-form").hidden = tab !== "customer-login";
-  $("#register-form").hidden = tab !== "register";
-  $("#admin-login-form").hidden = tab !== "admin-login";
+  const authModal = $("#auth-modal").querySelector(".auth-modal");
+  const adminBadge = $("#admin-login-badge");
+  const isAdminLogin = tab === "admin-login";
+  $("#customer-login-form").hidden = isAdminLogin;
+  $("#admin-login-form").hidden = !isAdminLogin;
+  authModal.classList.toggle("admin-auth-modal", isAdminLogin);
+  adminBadge.hidden = !isAdminLogin;
 
-  if (tab === "customer-login") {
-    $("#auth-modal-title").textContent = "Customer Sign In";
-    $("#auth-modal-desc").textContent = "Sign in to manage bookings, view live slots, and save vehicles.";
-  } else if (tab === "register") {
-    $("#auth-modal-title").textContent = "Create Customer Account";
-    $("#auth-modal-desc").textContent = "Register to book parking slots online and track your history.";
-  } else {
+  if (isAdminLogin) {
     $("#auth-modal-title").textContent = "Administrator Login";
     $("#auth-modal-desc").textContent = "Sign in with your administrator credentials to open the Admin Console.";
+  } else {
+    $("#auth-modal-title").textContent = "Customer Sign In";
+    $("#auth-modal-desc").textContent = "Sign in to manage bookings, view live slots, and save vehicles.";
   }
 }
 
@@ -219,16 +254,11 @@ async function initAuth() {
 }
 
 $("#btn-customer-login").addEventListener("click", () => openAuthModal("customer-login"));
-$("#btn-register").addEventListener("click", () => openAuthModal("register"));
 $("#btn-admin-login").addEventListener("click", () => openAuthModal("admin-login"));
 $("#auth-modal-close").addEventListener("click", closeAuthModal);
 $("#auth-modal").addEventListener("click", (e) => {
   if (e.target === $("#auth-modal")) closeAuthModal();
 });
-$$("#auth-tabs .tab-btn").forEach((btn) => {
-  btn.addEventListener("click", () => setAuthTab(btn.dataset.authTab));
-});
-
 $("#customer-login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   clearAuthAlert();
@@ -245,31 +275,6 @@ $("#customer-login-form").addEventListener("submit", async (e) => {
     updateHeaderAuthUI();
     closeAuthModal();
     showToast(`Welcome back, ${currentUser.name}!`);
-    switchView("customer");
-  } catch (err) {
-    showAuthAlert(err.message, "error");
-  }
-});
-
-$("#register-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  clearAuthAlert();
-  try {
-    const data = await apiRequest("/api/auth/register", {
-      method: "POST",
-      body: JSON.stringify({
-        name: $("#reg-name").value,
-        email: $("#reg-email").value,
-        phone: $("#reg-phone").value,
-        vehicleNumber: $("#reg-plate").value,
-        vehicleType: $("#reg-vehicle-type").value,
-        password: $("#reg-password").value
-      })
-    });
-    currentUser = data.user;
-    updateHeaderAuthUI();
-    closeAuthModal();
-    showToast("Account created! Welcome to Parklane.");
     switchView("customer");
   } catch (err) {
     showAuthAlert(err.message, "error");
@@ -403,7 +408,7 @@ function spotCardTemplate(spot) {
         <p class="spot-address">${escapeHtml(spot.address)} · Type: ${escapeHtml(spot.vehicleType.toUpperCase())}</p>
         <div class="spot-tags">${tags}</div>
         <div class="spot-bottom">
-          <div class="spot-price">$${spot.price}<span>/ hour</span></div>
+          <div class="spot-price">${formatCurrency(spot.price)}<span>/ hour</span></div>
           <button class="reserve-button" type="button" data-reserve="${escapeHtml(spot.id)}" ${canBook ? "" : "disabled"}>
             ${canBook ? "Book Slot" : escapeHtml(spot.status)}
           </button>
@@ -450,9 +455,30 @@ function renderSpots() {
 
   $("#results-count").textContent = `${matches.length} ${matches.length === 1 ? "slot" : "slots"} shown · ${avail} available for selected window`;
 
+  const openBays = spots.filter((s) => s.available);
+  const openBaysCount = $("#open-bays-count");
+  const openBaysList = $("#open-bays-list");
+  openBaysCount.textContent = `${openBays.length} open ${openBays.length === 1 ? "bay" : "bays"}`;
+  openBaysList.innerHTML = openBays.length
+    ? openBays.slice(0, 6).map((spot) => `
+        <button type="button" class="open-bay-card" data-reserve="${escapeHtml(spot.id)}">
+          <span class="open-bay-code">${escapeHtml(spot.slotNumber)}</span>
+          <span class="open-bay-location">
+            <strong>${escapeHtml(spot.name)}</strong>
+            <small>${escapeHtml(spot.address)}</small>
+          </span>
+          <span class="open-bay-price">${formatCurrency(spot.price)}<small>/hr</small></span>
+        </button>
+      `).join("")
+    : '<div class="open-bays-empty">No open bays match the selected window and filters.</div>';
+
   $$(".map-marker").forEach((marker) => {
     const spot = spots.find((item) => item.id === marker.dataset.spot);
     marker.hidden = !spot || !spot.available || !matches.some((item) => item.id === spot.id);
+    if (spot) {
+      marker.textContent = `${spot.slotNumber} · ${formatCurrency(spot.price)}`;
+      marker.setAttribute("aria-label", `View ${spot.slotNumber} ${spot.name}, ${spot.address}`);
+    }
   });
 }
 
@@ -553,7 +579,7 @@ function updateBookingSummary() {
     <div class="summary-row"><span>Parking Slot</span><strong>${escapeHtml(selectedSpot.slotNumber)} — ${escapeHtml(selectedSpot.name)}</strong></div>
     <div class="summary-row"><span>Entry</span><strong>${escapeHtml(formatDateTime(arrival))}</strong></div>
     <div class="summary-row"><span>Exit</span><strong>${escapeHtml(formatDateTime(departure))}</strong></div>
-    <div class="summary-row"><span>Duration &amp; Rate</span><strong>${hours} hr × $${selectedSpot.price}/hr (${multiplier}x)</strong></div>
+    <div class="summary-row"><span>Duration &amp; Rate</span><strong>${hours} hr × ${formatCurrency(selectedSpot.price)}/hr (${multiplier}x)</strong></div>
     <div class="summary-row"><span>Estimated Total</span><strong>${formatCurrency(total)}</strong></div>
   `;
 }
@@ -581,6 +607,7 @@ function openBookingModal(spot) {
   bookingForm.hidden = false;
   bookingForm.reset();
   $("#timeslot-section").hidden = false;
+  $("#booking-facility-details").hidden = false;
 
   if (currentUser) {
     $("#customer-name").value = currentUser.name || "";
@@ -592,6 +619,11 @@ function openBookingModal(spot) {
   $("#modal-title").textContent = `Reserve ${spot.name}`;
   $("#modal-description").textContent = `${spot.address}. Pick an available hourly window below or use your selected search times.`;
   $("#modal-footnote").textContent = "Instant confirmation · Unique booking ID generated";
+  $("#booking-facility-name").textContent = spot.name;
+  $("#booking-facility-bay").textContent = spot.slotNumber;
+  $("#booking-facility-type").textContent = spot.vehicleType === "any"
+    ? "All vehicles"
+    : `${spot.vehicleType.toUpperCase()}${spot.covered ? " · Covered" : ""}${spot.ev ? " · EV charging" : ""}`;
 
   const dateVal = arrivalInput.value ? arrivalInput.value.slice(0, 10) : new Date().toISOString().slice(0, 10);
   $("#timeslot-date").value = dateVal;
@@ -657,6 +689,7 @@ bookingForm.addEventListener("submit", async (e) => {
     $("#modal-title").textContent = `Booking ${b.bookingCode}`;
     $("#modal-description").textContent = "Your parking slot is reserved. Present your booking code or vehicle plate at entry.";
     $("#timeslot-section").hidden = true;
+    $("#booking-facility-details").hidden = true;
     $("#booking-summary").innerHTML = `
       <div class="summary-row"><span>Booking ID</span><strong>${escapeHtml(b.bookingCode)}</strong></div>
       <div class="summary-row"><span>Slot</span><strong>${escapeHtml(b.slotNumber)} — ${escapeHtml(b.spotName)}</strong></div>
@@ -853,9 +886,10 @@ $("#goto-scanner-btn").addEventListener("click", () => $(`[data-admin-tab="scann
 
 async function loadAdminOverview() {
   try {
-    const [ov, active] = await Promise.all([
+    const [ov, active, transactions] = await Promise.all([
       apiRequest("/api/admin/overview"),
-      apiRequest("/api/admin/entries/active")
+      apiRequest("/api/admin/entries/active"),
+      apiRequest("/api/admin/transactions")
     ]);
     const o = ov.overview;
     $("#kpi-total-slots").textContent = o.totalSlots;
@@ -867,6 +901,29 @@ async function loadAdminOverview() {
     $("#kpi-today-entries").textContent = o.todayEntries;
     $("#kpi-today-exits").textContent = o.todayExits;
     $("#kpi-today-revenue").textContent = formatCurrency(o.todayRevenue);
+    $("#admin-dashboard-date").textContent = new Intl.DateTimeFormat("en-IN", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    }).format(new Date());
+
+    const utilization = o.totalSlots ? Math.round((o.occupiedSlots / o.totalSlots) * 100) : 0;
+    $("#admin-utilization").textContent = `${utilization}%`;
+    $("#admin-utilization-ring").style.setProperty("--utilization", `${utilization}%`);
+    $("#admin-capacity-status").textContent = utilization >= 85
+      ? "High demand"
+      : utilization >= 50
+        ? "Busy"
+        : "Normal";
+    $("#capacity-available").textContent = o.availableSlots;
+    $("#capacity-occupied").textContent = o.occupiedSlots;
+    $("#capacity-reserved").textContent = o.reservedSlots;
+    $("#capacity-maintenance").textContent = o.maintenanceSlots || 0;
+    $("#operations-entries").textContent = o.todayEntries;
+    $("#operations-exits").textContent = o.todayExits;
+    $("#operations-active").textContent = active.tickets ? active.tickets.length : 0;
+    $("#operations-revenue").textContent = formatCurrency(o.todayRevenue);
 
     $("#admin-sidebar-name").textContent = currentUser.name;
     $("#admin-sidebar-email").textContent = currentUser.email;
@@ -902,7 +959,7 @@ async function loadAdminScannerTab() {
     ]);
     const available = (slotsRes.slots || []).filter((s) => s.status === "available");
     $("#entry-slot-select").innerHTML = '<option value="">Auto-assign / Match Booking</option>' +
-      available.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.slotNumber)} — ${escapeHtml(s.name)} ($${s.price}/hr)</option>`).join("");
+      available.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.slotNumber)} — ${escapeHtml(s.name)} (${formatCurrency(s.price)}/hr)</option>`).join("");
 
     $("#admin-active-tickets-table").innerHTML = (activeRes.tickets || []).length
       ? renderTicketsTable(activeRes.tickets, true)
@@ -1092,7 +1149,7 @@ async function loadAdminSlots() {
           <td>${escapeHtml(s.name)}</td>
           <td>${escapeHtml(s.locationName)}</td>
           <td>${escapeHtml(s.vehicleType.toUpperCase())}</td>
-          <td>$${s.price}/hr</td>
+          <td>${formatCurrency(s.price)}/hr</td>
           <td>${statusBadge(s.status)}</td>
           <td class="table-actions">
             <button class="btn btn-outline btn-sm" data-edit-slot='${escapeHtml(JSON.stringify(s))}'>Edit</button>
@@ -1329,7 +1386,7 @@ async function loadAdminPricingAndTx() {
       apiRequest("/api/admin/transactions")
     ]);
     $("#admin-pricing-list").innerHTML = `<table class="data-table">
-      <thead><tr><th>Vehicle Type</th><th>Multiplier</th><th>Base Fee ($)</th><th>Grace (min)</th><th>Save</th></tr></thead>
+      <thead><tr><th>Vehicle Type</th><th>Multiplier</th><th>Base Fee (₹)</th><th>Grace (min)</th><th>Save</th></tr></thead>
       <tbody>${(prRes.pricing || []).map((r) => `
         <tr>
           <td><strong>${escapeHtml(r.vehicle_type.toUpperCase())}</strong></td>
@@ -1414,6 +1471,7 @@ $("#btn-export-report").addEventListener("click", () => {
 
 // ── BOOTSTRAP ─────────────────────────────────────────────────────────────────
 (async function bootstrap() {
+  setupProgressiveWebApp();
   initSearchDefaults();
   await initAuth();
   await loadLocationsAndPricing();
