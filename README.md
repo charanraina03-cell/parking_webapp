@@ -23,6 +23,10 @@ npm start
 
 Open [http://localhost:3000](http://localhost:3000). Change `PORT` in `.env` if the default port is busy. `DATA_DIR` controls where the server stores `reservations.json`; the default is `./data`. The server creates this directory and the empty reservation file on first start. The `data/` directory is ignored by Git.
 
+## Deploy to Render
+
+Deploy this repository as a **Web Service** using the root `Dockerfile`, not as a Static Site. The frontend and authentication API must share the same origin. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the Render environment before the first start; these values create the initial administrator when the database is empty. Configure `DATA_DIR` on a persistent disk if administrator accounts and application data must survive service restarts.
+
 Run the backend/API tests with:
 
 ```powershell
