@@ -181,6 +181,16 @@ function validEmail(email) {
 }
 
 function createServer(options = {}) {
+  if (process.env.NODE_ENV === "production") {
+    const adminEmail = (process.env.ADMIN_EMAIL || "admin@parklane.local").trim();
+    if (typeof process.env.ADMIN_PASSWORD !== "string" || process.env.ADMIN_PASSWORD.length < 12) {
+      throw new Error("Set ADMIN_PASSWORD to a unique password with at least 12 characters in production.");
+    }
+    if (!validEmail(adminEmail)) {
+      throw new Error("Set ADMIN_EMAIL to a valid address in production.");
+    }
+  }
+
   const dataDirectory = path.resolve(options.dataDir || process.env.DATA_DIR || path.join(__dirname, "data"));
   const db = initDatabase(dataDirectory);
 
@@ -226,9 +236,10 @@ function createServer(options = {}) {
     db.prepare(
       "INSERT INTO sessions (token_hash, user_id, role, expires_at, created_at) VALUES (?, ?, ?, ?, ?)"
     ).run(hashed, user.id, user.role, expiresAt, now.toISOString());
+    const secureCookie = process.env.NODE_ENV === "production" ? "; Secure" : "";
     return {
       token,
-      cookie: `parklane_session=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${7 * 24 * 3600}`
+      cookie: `parklane_session=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${7 * 24 * 3600}${secureCookie}`
     };
   }
 
@@ -833,6 +844,8 @@ function createServer(options = {}) {
         return sendJson(response, 200, { location: db.prepare("SELECT * FROM locations WHERE id = ?").get(existing.id) });
       }
       if (adminLocMatch && request.method === "DELETE") {
+        const location = db.prepare("SELECT id FROM locations WHERE id = ?").get(adminLocMatch[1]);
+        if (!location) return sendJson(response, 404, { error: "Location not found." });
         const slotCount = db.prepare("SELECT COUNT(*) AS count FROM parking_slots WHERE location_id = ?").get(adminLocMatch[1]).count;
         if (slotCount > 0) {
           return sendJson(response, 409, { error: "Remove or reassign slots in this location before deleting it." });
@@ -906,6 +919,12 @@ function createServer(options = {}) {
         if (!Number.isFinite(price) || price <= 0) {
           return sendJson(response, 400, { error: "Price must be a positive number." });
         }
+        const duplicate = db.prepare(
+          "SELECT id FROM parking_slots WHERE location_id = ? AND slot_number = ? AND id != ?"
+        ).get(existing.location_id, slotNumber, existing.id);
+        if (duplicate) {
+          return sendJson(response, 409, { error: "Slot number already exists in this location." });
+        }
 
         db.prepare(`
           UPDATE parking_slots
@@ -918,14 +937,16 @@ function createServer(options = {}) {
       }
 
       if (adminSlotMatch && request.method === "DELETE") {
-        const active = db.prepare(
-          "SELECT id FROM bookings WHERE slot_id = ? AND status IN ('active', 'checked_in') LIMIT 1"
+        const slot = db.prepare("SELECT id FROM parking_slots WHERE id = ?").get(adminSlotMatch[1]);
+        if (!slot) return sendJson(response, 404, { error: "Parking slot not found." });
+        const bookingHistory = db.prepare(
+          "SELECT id FROM bookings WHERE slot_id = ? LIMIT 1"
         ).get(adminSlotMatch[1]);
-        const activeTicket = db.prepare(
-          "SELECT id FROM vehicle_tickets WHERE slot_id = ? AND status = 'active' LIMIT 1"
+        const ticketHistory = db.prepare(
+          "SELECT id FROM vehicle_tickets WHERE slot_id = ? LIMIT 1"
         ).get(adminSlotMatch[1]);
-        if (active || activeTicket) {
-          return sendJson(response, 409, { error: "Cannot delete a slot with active bookings or a parked vehicle." });
+        if (bookingHistory || ticketHistory) {
+          return sendJson(response, 409, { error: "Cannot delete a slot with booking or parking history. Mark it as maintenance instead." });
         }
         db.prepare("DELETE FROM parking_slots WHERE id = ?").run(adminSlotMatch[1]);
         return sendJson(response, 200, { ok: true });
@@ -948,8 +969,11 @@ function createServer(options = {}) {
       const adminCustMatch = url.pathname.match(/^\/api\/admin\/customers\/([0-9a-f-]{36})$/i);
       if (adminCustMatch && request.method === "PATCH") {
         const body = await readJsonBody(request);
-        const status = body.status === "disabled" ? "disabled" : "active";
-        db.prepare("UPDATE users SET status = ? WHERE id = ? AND role = 'customer'").run(status, adminCustMatch[1]);
+        if (body.status !== "disabled" && body.status !== "active") {
+          return sendJson(response, 400, { error: "Customer status must be active or disabled." });
+        }
+        const result = db.prepare("UPDATE users SET status = ? WHERE id = ? AND role = 'customer'").run(body.status, adminCustMatch[1]);
+        if (result.changes === 0) return sendJson(response, 404, { error: "Customer not found." });
         return sendJson(response, 200, { ok: true });
       }
 
@@ -1252,6 +1276,9 @@ function createServer(options = {}) {
     response.setHeader("referrer-policy", "same-origin");
     try {
       const url = new URL(request.url, "http://localhost");
+      if (url.pathname === "/healthz" && request.method === "GET") {
+        return sendJson(response, 200, { status: "ok" });
+      }
       if (url.pathname.startsWith("/api/")) {
         await handleApi(request, response, url);
         return;

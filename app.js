@@ -218,14 +218,20 @@ function setAuthTab(tab) {
   const authModal = $("#auth-modal").querySelector(".auth-modal");
   const adminBadge = $("#admin-login-badge");
   const isAdminLogin = tab === "admin-login";
-  $("#customer-login-form").hidden = isAdminLogin;
+  const isCustomerRegister = tab === "customer-register";
+  $("#customer-login-form").hidden = isAdminLogin || isCustomerRegister;
   $("#admin-login-form").hidden = !isAdminLogin;
+  $("#customer-register-form").hidden = !isCustomerRegister;
+  $("#customer-login-actions").hidden = isAdminLogin || isCustomerRegister;
   authModal.classList.toggle("admin-auth-modal", isAdminLogin);
   adminBadge.hidden = !isAdminLogin;
 
   if (isAdminLogin) {
     $("#auth-modal-title").textContent = "Administrator Login";
     $("#auth-modal-desc").textContent = "Sign in with your administrator credentials to open the Admin Console.";
+  } else if (isCustomerRegister) {
+    $("#auth-modal-title").textContent = "Create Customer Account";
+    $("#auth-modal-desc").textContent = "Register to reserve parking and manage your bookings.";
   } else {
     $("#auth-modal-title").textContent = "Customer Sign In";
     $("#auth-modal-desc").textContent = "Sign in to manage bookings, view live slots, and save vehicles.";
@@ -255,6 +261,8 @@ async function initAuth() {
 
 $("#btn-customer-login").addEventListener("click", () => openAuthModal("customer-login"));
 $("#btn-admin-login").addEventListener("click", () => openAuthModal("admin-login"));
+$("#btn-show-register").addEventListener("click", () => setAuthTab("customer-register"));
+$("#btn-show-customer-login").addEventListener("click", () => setAuthTab("customer-login"));
 $("#auth-modal-close").addEventListener("click", closeAuthModal);
 $("#auth-modal").addEventListener("click", (e) => {
   if (e.target === $("#auth-modal")) closeAuthModal();
@@ -275,6 +283,32 @@ $("#customer-login-form").addEventListener("submit", async (e) => {
     updateHeaderAuthUI();
     closeAuthModal();
     showToast(`Welcome back, ${currentUser.name}!`);
+    switchView("customer");
+  } catch (err) {
+    showAuthAlert(err.message, "error");
+  }
+});
+
+$("#customer-register-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearAuthAlert();
+  try {
+    const data = await apiRequest("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({
+        name: $("#cust-register-name").value,
+        email: $("#cust-register-email").value,
+        password: $("#cust-register-password").value,
+        phone: $("#cust-register-phone").value,
+        vehicleNumber: $("#cust-register-plate").value,
+        vehicleType: $("#cust-register-vehicle-type").value
+      })
+    });
+    currentUser = data.user;
+    $("#customer-register-form").reset();
+    updateHeaderAuthUI();
+    closeAuthModal();
+    showToast(`Welcome to Parklane, ${currentUser.name}!`);
     switchView("customer");
   } catch (err) {
     showAuthAlert(err.message, "error");
@@ -549,6 +583,13 @@ document.addEventListener("click", (e) => {
     }
     saveFavorites();
     renderSpots();
+    return;
+  }
+
+  const marker = e.target.closest(".map-marker");
+  if (marker) {
+    const card = document.getElementById(marker.dataset.spot);
+    if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
 

@@ -1,8 +1,8 @@
 # Parklane
 
-Parklane is a local parking-search and reservation demo built with the project's existing plain HTML, CSS, and JavaScript frontend and a small Node.js HTTP server. The server serves the page and provides a same-origin API for sample parking listings and saved reservations.
+Parklane is a full-stack parking-management demo. The frontend is plain HTML, CSS, and JavaScript; the backend is a Node.js HTTP server with a SQLite database (`node:sqlite`). The application includes customer and administrator sign-in, parking search, reservations, an operator dashboard, and gate-entry/exit workflows.
 
-> **Demo limitations:** The San Francisco listings are sample inventory, not live parking facilities. Reservations are saved to a local JSON file; there is no production database, account system, payment processing, or operator check-in. Do not enter sensitive personal information or use this as a public booking service.
+Parking locations and inventory are seeded sample data, not live facilities. Payment status is simulated; there is no payment processor, email service, or password-reset flow. Do not use this demo to handle real payments or sensitive customer information.
 
 ## Requirements
 
@@ -10,52 +10,62 @@ Parklane is a local parking-search and reservation demo built with the project's
 - npm
 - A modern browser
 
-There are no third-party runtime or build dependencies.
+The application has no third-party runtime dependencies. Node may print an experimental warning for its built-in SQLite module.
 
 ## Run locally
 
-From the project directory in PowerShell:
+In PowerShell, from the project directory:
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) {
+  Copy-Item .env.example .env
+}
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Change `PORT` in `.env` if the default port is busy. `DATA_DIR` controls where the server stores `reservations.json`; the default is `./data`. The server creates this directory and the empty reservation file on first start. The `data/` directory is ignored by Git.
+Open [http://localhost:3000](http://localhost:3000). Set `PORT` to change the listening port. `DATA_DIR` selects the directory for `parklane.db`; its default is `./data`. The database is initialized and seeded when the server starts.
 
-## Deploy to Render
+For a fresh local demo database, the seeded administrator is `admin@parklane.local` with password `Admin@1234`. This known development credential is not suitable for deployment. On first production initialization, configure a valid `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` of at least 12 characters. Those environment values seed the administrator only when the database has no users; they do not reset an existing administrator's password. There is no self-service password-reset workflow.
 
-Deploy this repository as a **Web Service** using the root `Dockerfile`, not as a Static Site. The frontend and authentication API must share the same origin. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the Render environment before the first start; these values create the initial administrator when the database is empty. Configure `DATA_DIR` on a persistent disk if administrator accounts and application data must survive service restarts.
+## Tests
 
-Run the backend/API tests with:
+Run the isolated API/database integration suite:
 
 ```powershell
 npm test
 ```
 
-## What works
+The tests use temporary directories and do not alter the application's `data/` database.
 
-- Search the sample parking inventory by text, covered parking, EV charging, and maximum hourly price.
-- Filter availability for a selected arrival and departure time.
-- Sort the visible listings by price.
-- Save favorite listings in the current browser.
-- Create reservations through the server API, with server-side validation, hourly fee calculation, and checks for overlapping bookings on the same spot or for the same vehicle.
-- View and cancel reservations from the same browser using a random browser-held access token. The server stores only a hash of this token.
-- Persist active and cancelled reservation records to a local JSON file.
-- Use the responsive search, listing, map-preview, booking, and reservation views on smaller screens.
+## Features
 
-## API
+- Customer registration, sign-in, profile updates, and logout.
+- Parking-slot search by text, location, vehicle type, availability, covered parking, EV charging, and maximum price; sorting and favorites.
+- Time-window availability and hourly slot selection.
+- Reservation creation, overlap checks, payment-status simulation, and cancellation.
+- Customer dashboard with booking history.
+- Administrator dashboard and management of locations, slots, customers, pricing, bookings, transactions, and reports.
+- Gate entry and exit processing, ticket history, and fee calculation. Camera/OCR scanning requires an external provider and otherwise falls back to manual entry.
+- Installable PWA shell with a service worker. API requests are excluded from offline caching.
 
-- `GET /api/spots` — return the sample inventory.
-- `GET /api/spots?arrival=<ISO timestamp>&departure=<ISO timestamp>` — return time-window availability.
-- `POST /api/reservations` — create a reservation. The JSON body includes `spotId`, `customerName`, `vehicleNumber`, ISO `arrival` and `departure` timestamps, and a 64-character hexadecimal `accessToken`.
-- `GET /api/reservations?accessToken=<token>` — list active reservations associated with the browser-held token.
-- `DELETE /api/reservations/:id` — cancel a reservation when the JSON body contains its matching `accessToken`.
+## API overview
 
-The API is intentionally same-origin and the development server binds to loopback. The token is a local-demo ownership mechanism, not a replacement for production authentication or authorization.
+- Authentication: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `PATCH /api/auth/profile`.
+- Inventory: `GET /api/locations`, `GET /api/pricing`, `GET /api/spots`, `GET /api/spots/:id/timeslots`.
+- Reservations: `GET` and `POST /api/bookings` (also exposed through the `/api/reservations` compatibility routes), `POST /api/bookings/:id/pay`, and `DELETE /api/bookings/:id`.
+- Administration: `/api/admin/overview`, `/locations`, `/slots`, `/customers`, `/bookings`, `/pricing`, `/transactions`, `/reports`, `/scanner`, `/entries`, and `/exits` (administrator session required).
 
-## Configuration and production gaps
+Authenticated routes use the session cookie or a bearer token. Admin endpoints enforce the administrator role; customer accounts cannot access them.
 
-`.env.example` documents the supported `PORT` and `DATA_DIR` settings. There are no external service credentials to configure.
+## Deployment to Render
 
-Before any public or production deployment, replace the sample inventory with operator-managed data and move reservations to a transactional database. Add secure account authentication, authorization, privacy/retention policies, operational monitoring and backups, rate limiting, payment-provider integration if required, and deployment-specific HTTPS and network configuration. The current local JSON store and browser-held token are for development and demonstration only.
+Deploy this repository as a **Web Service** using the root `Dockerfile`, not as a Static Site. The frontend and API must be served from the same origin. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before the first deployment, and attach a persistent disk for `DATA_DIR` if data must survive instance replacement. Use a unique production password; never publish it in source control or chat.
+
+## Known limitations
+
+- Seeded locations and availability are illustrative sample inventory.
+- Payment routes update application payment state only; no real charge is made.
+- Password recovery/email verification and account self-service password changes are not implemented.
+- OCR/ANPR requires a configured provider and payload adapter; manual plate entry remains available.
+- Reports export as CSV, not XLSX.
+- Browser UI automation and Firefox coverage are not part of `npm test`; see `QA-Reports/` for the latest test scope and limitations.

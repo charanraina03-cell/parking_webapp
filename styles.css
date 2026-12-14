@@ -410,6 +410,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .confirm-button { width: 100%; height: 43px; border: 0; border-radius: 5px; background: var(--green); color: white; font-size: 11px; font-weight: 700; cursor: pointer; transition: .2s ease; }
 .confirm-button:disabled { background: #478c69; cursor: default; transform: none; }
 .modal-footnote { margin: 12px 0 0; color: #a0a9a2; font-size: 9px; }
+.auth-switch-link { margin-top: 14px; color: #68756c; font-size: 10px; text-align: center; }
+.auth-switch-link button, .modal-footnote button { padding: 0; border: 0; background: none; color: var(--green); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.auth-switch-link button:focus-visible, .modal-footnote button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .toast { position: fixed; z-index: 20; right: 22px; bottom: 22px; padding: 12px 17px; border-radius: 6px; background: #21362a; color: white; box-shadow: 0 8px 24px rgba(22,39,28,.2); font-size: 11px; font-weight: 600; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s ease; }
 .toast.visible { opacity: 1; transform: translateY(0); }
 
@@ -433,7 +436,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .site-header { height: 68px; padding: 0 5%; }
   .brand { font-size: 20px; }
   .header-nav { display: none; }
-  .header-actions { gap: 13px; }
+  .header-actions { gap: 6px; min-width: 0; }
+  .auth-buttons { gap: 5px; flex-wrap: nowrap; }
+  #logged-in-actions { flex-wrap: nowrap; }
+  #header-user-pill { display: none; }
+  #btn-open-dashboard, #btn-logout, #btn-customer-login, #btn-admin-login {
+    padding: 7px;
+    font-size: 9px;
+    white-space: nowrap;
+  }
   .host-link { font-size: 11px; }
   .account-button { width: 34px; height: 34px; }
   .hero { width: 92%; height: 300px; padding: 38px 7%; }
@@ -472,6 +483,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 @media (max-width: 430px) {
+  .site-header { padding: 0 4%; }
   .hero { height: 280px; }
   .hero h1 { font-size: 37px; letter-spacing: -2px; }
   .hero-art { left: 21%; }
@@ -506,6 +518,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .auth-buttons { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.auth-buttons[hidden] { display: none; }
 .btn {
   display: inline-flex;
   align-items: center;

@@ -184,7 +184,7 @@ function seedInitialData(db) {
     insertPricing.run("bike", 0.6, 0, 10, now);
   }
 
-  // Seed default Admin and sample Customer if no users exist
+  // Seed the initial admin and development-only sample customer if no users exist
   const userCount = db.prepare("SELECT COUNT(*) AS count FROM users").get().count;
   if (userCount === 0) {
     const adminEmail = (process.env.ADMIN_EMAIL || "admin@parklane.local").trim().toLowerCase();
@@ -203,17 +203,19 @@ function seedInitialData(db) {
       "car",
       now
     );
-    insertUser.run(
-      randomUUID(),
-      "Alex Parker",
-      "customer@parklane.local",
-      "+1-415-555-0199",
-      hashPassword("Customer@1234"),
-      "customer",
-      "ABC-123",
-      "car",
-      now
-    );
+    if (process.env.NODE_ENV !== "production") {
+      insertUser.run(
+        randomUUID(),
+        "Alex Parker",
+        "customer@parklane.local",
+        "+1-415-555-0199",
+        hashPassword("Customer@1234"),
+        "customer",
+        "ABC-123",
+        "car",
+        now
+      );
+    }
   }
 
   // Seed locations & slots if empty
